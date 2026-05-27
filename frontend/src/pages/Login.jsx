@@ -38,6 +38,8 @@ const Login = () => {
         navigate('/teacher/dashboard');
       } else if (role === 'warden') {
         navigate('/warden/dashboard');
+      } else if (role === 'admin') {
+        navigate('/admin/dashboard');
       } else {
         navigate('/');
       }

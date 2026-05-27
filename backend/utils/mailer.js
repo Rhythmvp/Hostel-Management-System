@@ -1,17 +1,21 @@
 import sgMail from '@sendgrid/mail';
-
-if (process.env.SENDGRID_API_KEY) {
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-}
+import nodemailer from 'nodemailer';
 
 const getFromAddress = () => process.env.SMTP_FROM || '"College Management" <ajaynagar1226@gmail.com>';
 
-const sendEmailSafe = async (options) => {
-  if (!process.env.SENDGRID_API_KEY) {
-    console.warn('Email not sent: SENDGRID_API_KEY is not configured in environment variables');
-    return;
-  }
+const hasSmtpConfig = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
+const getSmtpTransporter = () => nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT || 587),
+  secure: String(process.env.SMTP_SECURE).toLowerCase() === 'true',
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
+  }
+});
+
+const sendEmailSafe = async (options) => {
   const msg = {
     to: options.to,
     from: getFromAddress(),
@@ -20,12 +24,31 @@ const sendEmailSafe = async (options) => {
     html: options.html
   };
 
-  try {
-    await sgMail.send(msg);
-    console.log('Email successfully sent via SendGrid API to:', options.to);
-  } catch (err) {
-    console.error('Error sending email via SendGrid:', err.response?.body || err.message || err);
+  if (process.env.SENDGRID_API_KEY) {
+    try {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      await sgMail.send(msg);
+      console.log('Email successfully sent via SendGrid API to:', options.to);
+      return true;
+    } catch (err) {
+      console.error('Error sending email via SendGrid:', err.response?.body || err.message || err);
+      return false;
+    }
   }
+
+  if (hasSmtpConfig()) {
+    try {
+      await getSmtpTransporter().sendMail(msg);
+      console.log('Email successfully sent via SMTP to:', options.to);
+      return true;
+    } catch (err) {
+      console.error('Error sending email via SMTP:', err.message || err);
+      return false;
+    }
+  }
+
+  console.warn('Email not sent: configure SENDGRID_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS');
+  return false;
 };
 
 export const sendFineEmail = async (student, fine) => {
@@ -90,7 +113,7 @@ College Management System
     </div>
   `;
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: student.email,
     subject,
     text,
@@ -127,7 +150,7 @@ Regards,
 College Management System
 `.trim();
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: student.email,
     subject,
     text
@@ -144,7 +167,7 @@ This OTP is valid for 10 minutes.
 If you did not request this, please ignore this email.
 `.trim();
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: email,
     subject,
     text
@@ -169,7 +192,7 @@ Regards,
 College Management System
 `.trim();
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: studentEmail,
     subject,
     text
@@ -232,7 +255,7 @@ College Management System
     </div>
   `;
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: parentEmail,
     subject,
     text,
@@ -261,7 +284,7 @@ Regards,
 College Management System
 `.trim();
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: wardenEmail,
     subject,
     text: text + '\n\n(Note: If links are not clickable, copy and paste them into your browser)'
@@ -279,7 +302,7 @@ Regards,
 College Management System
 `.trim();
 
-  await sendEmailSafe({
+  return await sendEmailSafe({
     to: studentEmail,
     subject,
     text

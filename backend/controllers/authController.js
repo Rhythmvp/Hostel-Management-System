@@ -1,8 +1,6 @@
 import User from '../models/User.js';
 import { generateToken } from '../utils/generateToken.js';
 import { sendOtpEmail } from '../utils/mailer.js';
-import crypto from 'crypto';
-
 // Signup
 export const signup = async (req, res) => {
   try {
@@ -20,7 +18,7 @@ export const signup = async (req, res) => {
       return res.status(400).json({ message: 'Parent details are required for students' });
     }
 
-    if (!['student', 'librarian', 'teacher', 'warden'].includes(role)) {
+    if (!['student', 'librarian', 'teacher', 'warden', 'admin'].includes(role)) {
       return res.status(400).json({ message: 'Invalid role' });
     }
 
@@ -65,11 +63,15 @@ export const signup = async (req, res) => {
     await user.save();
 
     // Send OTP email
-    await sendOtpEmail(email, otp);
+    const emailSent = await sendOtpEmail(email, otp);
+    if (!emailSent) {
+      console.log(`Verification OTP for ${email}: ${otp}`);
+    }
 
     res.status(201).json({
       message: 'Signup successful. Please verify OTP sent to your email.',
-      userId: user._id
+      userId: user._id,
+      ...(!emailSent && process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {})
     });
   } catch (error) {
     console.error('Signup error:', error);
@@ -201,9 +203,15 @@ export const resendOtp = async (req, res) => {
     user.otpExpires = otpExpires;
     await user.save();
 
-    await sendOtpEmail(user.email, otp);
+    const emailSent = await sendOtpEmail(user.email, otp);
+    if (!emailSent) {
+      console.log(`Verification OTP for ${user.email}: ${otp}`);
+    }
 
-    res.json({ message: 'OTP resent successfully' });
+    res.json({
+      message: 'OTP resent successfully',
+      ...(!emailSent && process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {})
+    });
 
   } catch (error) {
     console.error('Resend OTP error:', error);

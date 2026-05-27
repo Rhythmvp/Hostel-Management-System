@@ -50,4 +50,3 @@ const hostelAllotmentSchema = new mongoose.Schema({
 });
 
 export default mongoose.model('HostelAllotment', hostelAllotmentSchema);
-

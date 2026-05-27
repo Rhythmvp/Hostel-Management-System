@@ -25,6 +25,7 @@ const Signup = () => {
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otp, setOtp] = useState('');
   const [userId, setUserId] = useState(null);
+  const [devOtp, setDevOtp] = useState('');
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -56,6 +57,7 @@ const Signup = () => {
 
       // Don't set auth yet, ask for OTP
       setUserId(response.data.userId);
+      setDevOtp(response.data.devOtp || '');
       setShowOtpModal(true);
 
     } catch (err) {
@@ -78,6 +80,7 @@ const Signup = () => {
       else if (role === 'librarian') navigate('/librarian/dashboard');
       else if (role === 'teacher') navigate('/teacher/dashboard');
       else if (role === 'warden') navigate('/warden/dashboard');
+      else if (role === 'admin') navigate('/admin/dashboard');
       else navigate('/');
 
     } catch (err) {
@@ -121,6 +124,7 @@ const Signup = () => {
               <option value="librarian">Librarian</option>
               <option value="teacher">Teacher</option>
               <option value="warden">Warden</option>
+              <option value="admin">Admin</option>
             </select>
           </div>
 
@@ -194,6 +198,11 @@ const Signup = () => {
           <div className="modal-content glass-card" style={{ padding: '30px', maxWidth: '400px', width: '100%', background: 'white' }}>
             <h3>Enter Verification Code</h3>
             <p>We have sent a verification code to {formData.email}</p>
+            {devOtp && (
+              <div className="error-message" style={{ background: '#fff7ed', color: '#9a3412', borderColor: '#fed7aa' }}>
+                Development OTP: {devOtp}
+              </div>
+            )}
             {error && <div className="error-message">{error}</div>}
             <form onSubmit={handleVerifyOtp}>
               <div className="form-group">

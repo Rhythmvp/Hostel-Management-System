@@ -9,6 +9,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import LibrarianDashboard from './pages/LibrarianDashboard';
 import TeacherDashboard from './pages/TeacherDashboard';
 import WardenDashboard from './pages/WardenDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import './App.css';
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
     if (role === 'librarian') return <Navigate to="/librarian/dashboard" replace />;
     if (role === 'teacher') return <Navigate to="/teacher/dashboard" replace />;
     if (role === 'warden') return <Navigate to="/warden/dashboard" replace />;
+    if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
 
     return <Navigate to="/login" replace />;
   };
@@ -52,7 +54,7 @@ function App() {
         <Route
           path="/librarian/dashboard"
           element={
-            <ProtectedRoute allowedRoles={['librarian']}>
+            <ProtectedRoute allowedRoles={['librarian', 'admin']}>
               <LibrarianDashboard />
             </ProtectedRoute>
           }
@@ -61,7 +63,7 @@ function App() {
         <Route
           path="/teacher/dashboard"
           element={
-            <ProtectedRoute allowedRoles={['teacher']}>
+            <ProtectedRoute allowedRoles={['teacher', 'admin']}>
               <TeacherDashboard />
             </ProtectedRoute>
           }
@@ -70,8 +72,17 @@ function App() {
         <Route
           path="/warden/dashboard"
           element={
-            <ProtectedRoute allowedRoles={['warden']}>
+            <ProtectedRoute allowedRoles={['warden', 'admin']}>
               <WardenDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />
